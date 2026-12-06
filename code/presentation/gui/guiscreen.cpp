@@ -891,14 +891,15 @@ static void
 TranslateDrawablePosition( Scrooby::Drawable* drawable, int x )
 {
     // Move the leaves rather than the group itself, since a group's children
-    // only become relative to its position once it is first shown
+    // only become relative to its position once it is first shown. Check for
+    // Group rather than Owner, since text and 3D objects are owners too.
     //
-    Scrooby::Owner* owner = dynamic_cast< Scrooby::Owner* >( drawable );
-    if( owner != NULL )
+    Scrooby::Group* group = dynamic_cast< Scrooby::Group* >( drawable );
+    if( group != NULL )
     {
-        for( unsigned int i = 0; i < owner->Size(); i++ )
+        for( unsigned int i = 0; i < group->Size(); i++ )
         {
-            TranslateDrawablePosition( owner->GetChildDrawable( i ), x );
+            TranslateDrawablePosition( group->GetChildDrawable( i ), x );
         }
     }
     else if( drawable != NULL )
@@ -932,7 +933,7 @@ CGuiScreen::AnchorToWideScreenEdges( Scrooby::Owner* owner )
             continue;
         }
 
-        Scrooby::Owner* group = dynamic_cast< Scrooby::Owner* >( drawable );
+        Scrooby::Group* group = dynamic_cast< Scrooby::Group* >( drawable );
         if( group != NULL && group->Size() == 0 )
         {
             continue;
