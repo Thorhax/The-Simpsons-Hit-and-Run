@@ -116,6 +116,18 @@ CGuiScreenMultiHud::CGuiScreenMultiHud
         m_hudMap[ i ] = NULL;
     }
 
+    // Spread the HUD out to the screen edges on widescreen displays. This
+    // has to happen before anything caches the elements' positions (like
+    // the HUD map and the HUD events).
+    //
+    if( IsWideScreenDisplay() )
+    {
+        for( int i = 0; i < m_numForegroundLayers; i++ )
+        {
+            AnchorToWideScreenEdges( m_foregroundLayers[ i ] );
+        }
+    }
+
     Scrooby::Page* pPage;
     pPage = m_pScroobyScreen->GetPage( "Hud" );
     rAssert( pPage );

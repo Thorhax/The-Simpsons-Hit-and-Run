@@ -1478,7 +1478,7 @@ CGuiScreenHud::UpdateNumCoinsDisplay( int numCoins, bool show )
     rAssert( s_numCoinsDisplay != NULL );
     s_numCoinsDisplay->SetVisible( show );
 
-    static int coinPosX = CGuiScreen::IsWideScreenDisplay() ? 540 : 605;
+    static int coinPosX = CGuiScreen::GetHudCoinPosX( 605, 540 );
     static int coinPosY = 432;
     GetCoinManager()->SetHUDCoin( coinPosX, coinPosY, show );
 

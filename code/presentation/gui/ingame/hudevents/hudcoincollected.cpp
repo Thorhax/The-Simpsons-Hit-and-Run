@@ -191,7 +191,7 @@ HudCoinCollected::Update( float elapsedTime )
 
                 if( m_elapsedTime < COIN_DISPLAY_HOLD_TIME )
                 {
-                    static int coinPosX = CGuiScreen::IsWideScreenDisplay() ? 500 : 555;
+                    static int coinPosX = CGuiScreen::GetHudCoinPosX( 555, 500 );
                     static int coinPosY = 422;
                     GetCoinManager()->SetHUDCoin( coinPosX, coinPosY, true );
 
