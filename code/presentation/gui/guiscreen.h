@@ -36,6 +36,7 @@ namespace Scrooby
     class Layer;
     class Group;
     class Drawable;
+    class Owner;
     class Sprite;
     class Text;
     class Polygon;
@@ -120,7 +121,11 @@ class CGuiScreen : public CGuiWindow
         void RestoreButtons();
 
         static bool IsWideScreenDisplay();
+        static float GetWideScreenCorrectionScale();
+        static int GetWideScreenEdgeOffset();
         static void ApplyWideScreenCorrectionScale( Scrooby::Drawable* drawable );
+        static void AnchorToWideScreenEdges( Scrooby::Owner* owner );
+        static int GetHudCoinPosX( int posX, int wideScreenPosX );
 
 #ifdef RAD_PC
         virtual eFEHotspotType CheckCursorAgainstHotspots( float x, float y );

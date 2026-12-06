@@ -99,6 +99,9 @@ class Drawable
         //resets the position, and translates to the position
         virtual void Translate( int x, int y ) = 0;
 
+        //moves the origin of the object, unlike Translate this survives ResetTransformation
+        virtual void TranslatePosition( int x, int y ) = 0;
+
         #ifdef DEBUGWATCH
         virtual void WatchAll       ( const char* nameSpace ) = 0;
         virtual void WatchColor     ( const char* nameSpace ) = 0;

@@ -453,9 +453,9 @@ void FePure3dObject::Render()
 
     // TC: Hack!! (for SRR2 HUD map)
     //
-    static const float WIDE_SCREEN_CORRECTION_SCALE = (4.0f / 3.0f) * (9.0f / 16.0f);
     if( m_isWideScreenCorrectionEnabled && p3d::display->IsWidescreen() )
     {
+        const float WIDE_SCREEN_CORRECTION_SCALE = (4.0f / 3.0f) / p3d::display->GetAspectRatio();
         width *= WIDE_SCREEN_CORRECTION_SCALE;
         posX = (posX - 0.5f) * WIDE_SCREEN_CORRECTION_SCALE + 0.5f;
     }

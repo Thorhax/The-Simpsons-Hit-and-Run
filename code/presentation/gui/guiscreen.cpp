@@ -60,8 +60,6 @@ const float DEFAULT_SCREEN_ZOOM_TIME = 250.0f;  // in msec
 const float DEFAULT_SCREEN_SLIDE_TIME = 250.0f; // in msec
 const float DEFAULT_IRIS_WIPE_SPEED = 0.5f;
 
-const float WIDE_SCREEN_CORRECTION_SCALE = (4.0f / 3.0f) * (9.0f / 16.0f);
-
 const char* ACCEPT_PAGES[] =
 {
     "Accept",
@@ -857,6 +855,25 @@ CGuiScreen::IsWideScreenDisplay()
     return p3d::display->IsWidescreen();
 }
 
+float
+CGuiScreen::GetWideScreenCorrectionScale()
+{
+    // Horizontal scale that keeps the 4:3 screen layouts in proportion
+    //
+    return (4.0f / 3.0f) / p3d::display->GetAspectRatio();
+}
+
+int
+CGuiScreen::GetWideScreenEdgeOffset()
+{
+    // Width that the widescreen correction frees up on each side of a
+    // 4:3 screen layout, in layout pixels
+    //
+    int screenWidthBy2 = static_cast<int>( Scrooby::App::GetInstance()->GetScreenWidth() ) / 2;
+
+    return static_cast<int>( screenWidthBy2 / GetWideScreenCorrectionScale() ) - screenWidthBy2;
+}
+
 void
 CGuiScreen::ApplyWideScreenCorrectionScale( Scrooby::Drawable* drawable )
 {
@@ -866,8 +883,96 @@ CGuiScreen::ApplyWideScreenCorrectionScale( Scrooby::Drawable* drawable )
 
     rAssert( drawable != NULL );
     drawable->Translate( -screenWidthBy2, 0 );
-    drawable->Scale( WIDE_SCREEN_CORRECTION_SCALE, 1.0f, 1.0f );
+    drawable->Scale( GetWideScreenCorrectionScale(), 1.0f, 1.0f );
     drawable->Translate( screenWidthBy2, 0 );
+}
+
+static void
+TranslateDrawablePosition( Scrooby::Drawable* drawable, int x )
+{
+    // Move the leaves rather than the group itself, since a group's children
+    // only become relative to its position once it is first shown
+    //
+    Scrooby::Owner* owner = dynamic_cast< Scrooby::Owner* >( drawable );
+    if( owner != NULL )
+    {
+        for( unsigned int i = 0; i < owner->Size(); i++ )
+        {
+            TranslateDrawablePosition( owner->GetChildDrawable( i ), x );
+        }
+    }
+    else if( drawable != NULL )
+    {
+        drawable->TranslatePosition( x, 0 );
+    }
+}
+
+void
+CGuiScreen::AnchorToWideScreenEdges( Scrooby::Owner* owner )
+{
+    // Moves the elements that lie entirely on one side of a widescreen
+    // corrected layout out to that edge of the screen, so they don't stay
+    // bunched up in the centre 4:3 area. Groups that straddle the centre
+    // have their children anchored individually, and anything else that
+    // straddles the centre stays put.
+    //
+    // This changes the elements' base positions rather than their
+    // transforms, so screens that reset the transforms keep the anchoring.
+    //
+    rAssert( owner != NULL );
+
+    int screenWidthBy2 = static_cast<int>( Scrooby::App::GetInstance()->GetScreenWidth() ) / 2;
+    int edgeOffset = GetWideScreenEdgeOffset();
+
+    for( unsigned int i = 0; i < owner->Size(); i++ )
+    {
+        Scrooby::Drawable* drawable = owner->GetChildDrawable( i );
+        if( drawable == NULL )
+        {
+            continue;
+        }
+
+        Scrooby::Owner* group = dynamic_cast< Scrooby::Owner* >( drawable );
+        if( group != NULL && group->Size() == 0 )
+        {
+            continue;
+        }
+
+        int xMin, yMin, xMax, yMax;
+        drawable->GetBoundingBox( xMin, yMin, xMax, yMax );
+
+        if( xMax <= screenWidthBy2 )
+        {
+            TranslateDrawablePosition( drawable, -edgeOffset );
+        }
+        else if( xMin >= screenWidthBy2 )
+        {
+            TranslateDrawablePosition( drawable, edgeOffset );
+        }
+        else if( group != NULL )
+        {
+            AnchorToWideScreenEdges( group );
+        }
+    }
+}
+
+int
+CGuiScreen::GetHudCoinPosX( int posX, int wideScreenPosX )
+{
+    // The 3D HUD coin isn't part of the screen layout, so it has its own
+    // hand tuned widescreen position (wideScreenPosX lines up with a layout
+    // element at posX). Move it along with the edge anchored HUD, using the
+    // ratio between those two positions to convert from layout pixels.
+    //
+    if( !IsWideScreenDisplay() )
+    {
+        return posX;
+    }
+
+    int screenWidthBy2 = static_cast<int>( Scrooby::App::GetInstance()->GetScreenWidth() ) / 2;
+
+    return wideScreenPosX + GetWideScreenEdgeOffset() * ( wideScreenPosX - screenWidthBy2 ) /
+                                                        ( posX - screenWidthBy2 );
 }
 
 #ifdef RAD_PC
